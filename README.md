@@ -63,7 +63,7 @@ docker rm -f $(docker ps -aq --filter name=mfe-platform-)
 
 - **Assets.** Storage is whatever `ASSETS_S3_*` in `mfe-backend/.env` points to (MinIO or R2). Login and remotes work without it; only upload endpoints answer 503. Local MinIO is opt-in: set `MINIO_LICENSE` in `mfe-backend/.env`, then `make assets-local-up` (`:9000`, console `:9001`, bucket `mfe-assets`); stop with `make assets-local-down`.
 - **Admin image previews** use build-time `VITE_ASSET_BASE_URL` from `mfe-remote-admin/.env.production`. One-off override: `VITE_ASSET_BASE_URL=http://localhost:9000/mfe-assets make -C mfe-remote-admin up`.
-- **Google sign-in** needs `FIREBASE_*` in `mfe-backend/.env` and `NEXT_PUBLIC_FIREBASE_*` for `mfe-landing`. Without them the button is hidden and email login still works. See the [landing README](./mfe-landing/README.md#env).
+- **Sign-in** is Keycloak, run by `mfe-gateway`; Kong verifies access tokens before they reach the backend. Admin console: `http://localhost:8180/auth/admin` (`admin` / `admin` locally). The secrets in `mfe-backend/.env` and `mfe-gateway/.env` must match; the dev defaults already do. See the [gateway README](./mfe-gateway/gateway/README.md).
 - **E2e** (mesh up and seeded): `make -C mfe-gateway e2e`.
 - **Public demo:** `make tunnel-up`. See the [Cloudflare Tunnel runbook](./mfe-gateway/docs/cloudflare-tunnel.md).
 
