@@ -19,7 +19,7 @@ Spec (nguồn yêu cầu): [brainstorm-261223-2215-keycloak-kong-auth.md](../rep
 | 2 | [Plugin, routing, rate limit](phase-02-kong-plugin-routing-rate-limit.md) | gateway | 1 | done |
 | 3 | [Backend: OIDC, liên kết user, admin](phase-03-backend-oidc-auth.md) | backend | 1 | done |
 | 4 | [Backend: guard, dọn dẹp, migration](phase-04-backend-guard-cleanup-migration.md) | backend | 2, 3 | done |
-| 5 | [SDK và UI](phase-05-sdk-ui-release.md) | shared | 3 | done, chưa publish |
+| 5 | [SDK và UI](phase-05-sdk-ui-release.md) | shared | 3 | done, đã publish sdk 0.6.0 và ui 0.7.0 ngày 2026-12-25 |
 | 6 | [Landing, shell, remote](phase-06-frontend-apps.md) | 6 repo FE | 5 | done |
 | 7 | [E2E, docs, cutover](phase-07-e2e-docs-cutover.md) | gateway, workspace | 4, 6 | còn tunnel, cutover |
 

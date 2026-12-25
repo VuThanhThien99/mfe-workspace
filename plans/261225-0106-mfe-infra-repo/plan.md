@@ -20,7 +20,7 @@ Spec: [brainstorm-261225-0053-mfe-infra-repo.md](../reports/brainstorm-261225-00
 |---|---|---|---|---|
 | 1 | [Chuyển Postgres, Redis, MinIO, tools](phase-01-move-data-services.md) | gateway, backend, workspace | - | completed |
 | 2 | [Khuôn cho service mới](phase-02-service-template.md) | gateway | 1 | completed |
-| 3 | [Xoá Helm, đổi tên repo](phase-03-remove-helm-rename-repo.md) | gateway, workspace | 2, chủ repo | completed ở local; còn đổi tên trên GitHub |
+| 3 | [Xoá Helm, đổi tên repo](phase-03-remove-helm-rename-repo.md) | gateway, workspace | 2, chủ repo | completed (đổi tên trên GitHub 2026-12-25) |
 | 4 | [Tham chiếu, docs, kiểm thử](phase-04-references-docs-tests.md) | tất cả | 3 | completed |
 
 Đổi tên để sau: phase 1 và 2 không phải chờ thao tác trên GitHub.

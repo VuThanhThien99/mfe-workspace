@@ -24,7 +24,7 @@ Spec: [brainstorm-261225-0113-mfe-file-service.md](../reports/brainstorm-261225-
 | 4 | [File private: quyền, luồng, job dọn](phase-04-private-files.md) | file | 3 | completed |
 | 5 | [Kong, Swagger, workspace](phase-05-gateway-and-workspace.md) | infra, workspace | 4 | completed |
 | 6 | [Chuyển dữ liệu và đổi route](phase-06-data-migration-and-cutover.md) | file, infra | 5 | completed |
-| 7 | [Dọn code và dữ liệu cũ](phase-07-remove-legacy.md) | backend, infra | 6, chủ repo xác nhận | pending |
+| 7 | [Dọn code và dữ liệu cũ](phase-07-remove-legacy.md) | backend, infra | 6, chủ repo xác nhận | code, bảng xong; chờ file mồ côi và khoá R2 |
 
 Phase 1 làm được ngay, không cần chờ hai plan phụ thuộc.
 

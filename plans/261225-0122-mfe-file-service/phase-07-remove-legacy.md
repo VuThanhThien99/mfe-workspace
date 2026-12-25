@@ -1,6 +1,6 @@
 # Phase 7: dọn code và dữ liệu cũ
 
-Trạng thái: pending. **Chỉ bắt đầu khi chủ repo xác nhận.** Sau phase này không quay lui bằng Kong được nữa.
+Trạng thái: in-progress (chủ repo đồng ý 2026-12-25). Sau phase này không quay lui bằng Kong được nữa.
 
 Trên R2, file private cũ còn đọc được qua domain public cho tới khi xong bước 2.
 
@@ -19,7 +19,7 @@ Trên R2, file private cũ còn đọc được qua domain public cho tới khi 
 
 ## Todo
 
-- [ ] Xác nhận của chủ repo  - [ ] Verify, backup  - [ ] Xoá object  - [ ] Gọn backend  - [ ] Docs  - [ ] Thu hồi khoá
+- [x] Xác nhận của chủ repo  - [x] Verify, backup  - [ ] Xoá object  - [x] Gọn backend  - [x] Docs  - [ ] Thu hồi khoá
 
 ## Xong khi
 
@@ -30,3 +30,13 @@ Trên R2, file private cũ còn đọc được qua domain public cho tới khi 
 ## Quay lui
 
 Code: hoàn tác commit. Dữ liệu: khôi phục bảng từ dump, chép object ngược từ `mfe-private`.
+
+## Kết quả (2026-12-25)
+
+- Verify `problems: []`; backup `mfe_backend-before-phase7-261225.dump`, `mfe_file-before-phase7-261225.dump` trong `~/mfe-backups`.
+- Đã xoá trên R2 `mfe-assets`: `cover.png` (2.353.928 byte, ETag trùng bản ở `mfe-private`). URL công khai cũ trả 404.
+- **Chưa xoá:** 4 file `private/` mồ côi (142.427 byte, tháng 10/2026) của user `17ce8d4b…` và `ab552c00…`. Không có trong bảng cũ, hai user không có trong database local. Vẫn mở được công khai.
+- Backend: xoá module, cấu hình, ba gói `@aws-sdk/*`, bảng `user_file`. Migration dừng nếu bảng còn dòng, vì môi trường khác có thể chưa import. Unit 316, e2e 61.
+- Đã bỏ route chặn tạm `slug-files-moved` ở Kong, bảng `user_file_import`.
+- **Chưa thu hồi khoá R2:** `mfe-file` đang dùng chung khoá với backend. Chủ repo tạo khoá mới cho `mfe-file` trước, rồi mới thu hồi khoá cũ.
+- Sau khi dọn: Playwright 26 test khác nhau đạt trên frontend build từ `sdk` 0.6.0, `ui` 0.7.0 đã publish.
