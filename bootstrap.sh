@@ -8,8 +8,9 @@
 #
 #   mfe-workspace/               <- this repo (script + Makefile)
 #   ├── mfe-shell/               <- authenticated Vite host app
-#   ├── mfe-gateway/             <- nginx edge + docs + Helm + Playwright e2e
+#   ├── mfe-infra/               <- Postgres, Redis, Keycloak, Kong, nginx, platform docs, e2e
 #   ├── mfe-backend/
+#   ├── mfe-file/                <- private user files, public assets
 #   ├── mfe-landing/
 #   ├── mfe-remote-product/
 #   ├── mfe-remote-admin/
@@ -33,8 +34,9 @@ PARENT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 REPOS=(
   mfe-shell
-  mfe-gateway
+  mfe-infra
   mfe-backend
+  mfe-file
   mfe-landing
   mfe-remote-product
   mfe-remote-admin
@@ -46,6 +48,13 @@ REPOS=(
 if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
   sed -n '2,/^$/p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
   exit 0
+fi
+
+if [[ -d "$PARENT_DIR/mfe-gateway" && ! -d "$PARENT_DIR/mfe-infra" ]]; then
+  echo "mfe-gateway is now mfe-infra. Rename your clone instead of cloning it again:" >&2
+  echo "  make -C mfe-gateway down && mv mfe-gateway mfe-infra" >&2
+  echo "  git -C mfe-infra remote set-url origin https://github.com/$MFE_ORG/mfe-infra.git" >&2
+  exit 1
 fi
 
 echo "org:   $MFE_ORG"
@@ -95,4 +104,4 @@ echo
 echo "Next:"
 echo "  make up                 # Docker mesh → http://localhost:8080"
 echo "  make -C mfe-backend seed"
-echo "Docs: mfe-gateway/docs/local-development-guide.md"
+echo "Docs: mfe-infra/docs/local-development-guide.md"

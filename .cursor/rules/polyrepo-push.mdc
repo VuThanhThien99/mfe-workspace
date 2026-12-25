@@ -9,7 +9,7 @@ When the user says **push** (or "push all" / "workspace push") in this workspace
 
 ## Repos (each is its own git root)
 
-`mfe-shared`, `mfe-backend`, `mfe-shell`, `mfe-landing`, `mfe-gateway`, `mfe-remote-admin`, `mfe-remote-product`, `mfe-remote-formengine`, `mfe-remote-vue`, and workspace root (`mfe-workspace` orchestrator only).
+`mfe-shared`, `mfe-backend`, `mfe-shell`, `mfe-landing`, `mfe-infra`, `mfe-remote-admin`, `mfe-remote-product`, `mfe-remote-formengine`, `mfe-remote-vue`, and workspace root (`mfe-workspace` orchestrator only).
 
 ## Order
 

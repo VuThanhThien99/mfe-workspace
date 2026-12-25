@@ -2,7 +2,7 @@
 #
 #   make up               → full Docker mesh → http://localhost:8080
 #   make assets-local-up  → local MinIO (:9000 / console :9001) — opt-in
-#   make dev              → hybrid: backend infra + host apps + hybrid gateway
+#   make dev              → hybrid: data services + host apps + hybrid gateway
 #   make tunnel-up        → opt-in Cloudflare Tunnel → https://app.longnhanhungyen.shop
 #   make down             → tear down all project containers (keeps mfe-net + volumes)
 #
@@ -12,8 +12,9 @@ ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 NETWORK ?= mfe-net
 
 BACKEND    := $(ROOT)/mfe-backend
+FILE       := $(ROOT)/mfe-file
 SHELL_REPO := $(ROOT)/mfe-shell
-GATEWAY    := $(ROOT)/mfe-gateway
+INFRA      := $(ROOT)/mfe-infra
 LANDING    := $(ROOT)/mfe-landing
 PRODUCT    := $(ROOT)/mfe-remote-product
 ADMIN      := $(ROOT)/mfe-remote-admin
@@ -21,7 +22,7 @@ VUE        := $(ROOT)/mfe-remote-vue
 FORMENGINE := $(ROOT)/mfe-remote-formengine
 
 FE_REPOS := $(LANDING) $(PRODUCT) $(ADMIN) $(VUE) $(FORMENGINE)
-ALL_REPOS := $(BACKEND) $(FE_REPOS) $(SHELL_REPO) $(GATEWAY)
+ALL_REPOS := $(INFRA) $(BACKEND) $(FILE) $(FE_REPOS) $(SHELL_REPO)
 
 .DEFAULT_GOAL := help
 
@@ -36,6 +37,8 @@ help: ## Show this help
 	@printf "Public demo: \033[33mhttps://app.longnhanhungyen.shop\033[0m (make tunnel-up)\n\n"
 
 check-repos: ## Abort if a sibling clone is missing
+	@if [ -d "$(ROOT)/mfe-gateway" ] && [ ! -d "$(INFRA)" ]; then \
+	  echo "✗ mfe-gateway is now mfe-infra: make -C mfe-gateway down && mv mfe-gateway mfe-infra" >&2; exit 1; fi
 	@missing=""; \
 	for d in $(ALL_REPOS); do \
 	  [ -d "$$d" ] || missing="$$missing $$(basename $$d)"; \
@@ -65,8 +68,12 @@ up: check-repos ensure-network ## Full Docker mesh → :8080
 	  echo "✗ legacy mfe-platform-* containers still running — run: make legacy-down" >&2; \
 	  exit 1; \
 	fi
+	@echo "→ infra (data, sign-in, gateway)"
+	@$(MAKE) -C $(INFRA) up
 	@echo "→ backend"
 	@$(MAKE) -C $(BACKEND) up
+	@echo "→ file"
+	@$(MAKE) -C $(FILE) up
 	@echo "→ frontends (sequential — avoids make job-control races under parallel &)"
 	@for d in $(FE_REPOS); do \
 	  echo "  · $$(basename $$d)"; \
@@ -74,52 +81,52 @@ up: check-repos ensure-network ## Full Docker mesh → :8080
 	done
 	@echo "→ shell"
 	@$(MAKE) -C $(SHELL_REPO) up
-	@echo "→ gateway"
-	@$(MAKE) -C $(GATEWAY) up
+	@$(MAKE) -C $(INFRA) wait-mesh
 	@echo ""
 	@echo "✓ Mesh up → http://localhost:8080"
-	@echo "  Assets: ASSETS_S3_* in mfe-backend/.env (R2), or: make assets-local-up"
+	@echo "  Files: ASSETS_S3_* in mfe-file/.env (R2), or: make assets-local-up"
 	@echo "  Seeds: cd mfe-backend && make seed  (or RUN_SEEDS=true make -C mfe-backend up)"
 
 assets-local-up: ensure-network ## Local MinIO + bucket seed (:9000 / console :9001)
-	@$(MAKE) -C $(BACKEND) assets-up
+	@$(MAKE) -C $(INFRA) assets-up
 
 assets-local-down: ## Stop local MinIO (leave the rest of the mesh)
-	@$(MAKE) -C $(BACKEND) assets-down
+	@$(MAKE) -C $(INFRA) assets-down
 
 tunnel-up: ## Opt-in Cloudflare Tunnel → https://app.longnhanhungyen.shop
-	@$(MAKE) -C $(GATEWAY) tunnel-up
+	@$(MAKE) -C $(INFRA) tunnel-up
 
 tunnel-down: ## Stop Cloudflare Tunnel only
-	@$(MAKE) -C $(GATEWAY) tunnel-down
+	@$(MAKE) -C $(INFRA) tunnel-down
 
 down: ## Stop all sibling compose projects (keep network + volumes)
-	-$(MAKE) -C $(GATEWAY) down
 	-$(MAKE) -C $(SHELL_REPO) down
 	@for d in $(FE_REPOS); do $(MAKE) -C $$d down || true; done
+	-$(MAKE) -C $(FILE) down
 	-$(MAKE) -C $(BACKEND) down
+	-$(MAKE) -C $(INFRA) down
 	@echo "✓ down (mfe-net kept — make clean-network when empty)"
 
 ps: ## Aggregate compose ps
 	@for d in $(ALL_REPOS); do echo "── $$(basename $$d) ──"; $(MAKE) -C $$d ps || true; done
 
 logs: ## Hint: use make -C <repo> logs
-	@echo "Use: make -C mfe-backend logs | make -C mfe-shell logs | make -C mfe-gateway logs | …"
+	@echo "Use: make -C mfe-backend logs | make -C mfe-shell logs | make -C mfe-infra logs | …"
 
-dev: check-repos ensure-network ## Hybrid: backend infra + hybrid gateway
-	@$(MAKE) -C $(BACKEND) infra
-	@$(MAKE) -C $(GATEWAY) gateway-dev
+dev: check-repos ensure-network ## Hybrid: data services + hybrid gateway
+	@$(MAKE) -C $(INFRA) gateway-dev
 	@echo ""
 	@echo "✓ Infra + hybrid gateway :8080"
 	@echo "  Start apps in separate terminals:"
 	@echo "    make -C mfe-backend          # or: cd mfe-backend && pnpm start:dev"
+	@echo "    make -C mfe-file up"
 	@echo "    make -C mfe-shell dev"
 	@echo "    make -C mfe-landing dev"
 	@echo "    make -C mfe-remote-product dev"
 	@echo "    make -C mfe-remote-admin dev"
 	@echo "    make -C mfe-remote-vue dev"
 	@echo "    make -C mfe-remote-formengine dev"
-	@echo "  API: if not using backend container, run pnpm start:dev after make infra."
+	@echo "  API: run pnpm start:dev on the host, or make -C mfe-backend up."
 
 bootstrap: ## Clone siblings via ./bootstrap.sh
 	@./bootstrap.sh

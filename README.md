@@ -4,9 +4,10 @@ Thin orchestrator for the VuThanhThien99 MFE polyrepo. **This repo versions only
 
 | Path | Owns |
 |------|------|
-| `mfe-backend` | NestJS API, Postgres, Redis, optional MinIO |
+| `mfe-infra` | Postgres, Redis, optional MinIO, Keycloak, Kong, nginx edge, platform docs, Playwright e2e |
+| `mfe-backend` | NestJS API |
+| `mfe-file` | File service: private user files, public assets |
 | `mfe-shell` | Authenticated Vite host app (`/app*`) |
-| `mfe-gateway` | nginx edge, platform docs, Helm, Playwright e2e |
 | `mfe-landing` | Public Next.js static site: `/`, `/login`, `/register` |
 | `mfe-remote-product` / `-admin` / `-vue` / `-formengine` | Federated remotes, each with its own image and `pnpm dev` |
 | `mfe-shared` | Published packages only: `sdk`, `ui`, `interfaces`, `eform` (no compose) |
@@ -27,6 +28,7 @@ git clone https://github.com/VuThanhThien99/mfe-workspace.git
 cd mfe-workspace
 ./bootstrap.sh                                # or: make bootstrap
 cp mfe-backend/.env.example mfe-backend/.env  # required once: compose fails without it
+cp mfe-file/.env.example mfe-file/.env        # required once
 make up                                       # full Docker mesh → http://localhost:8080
 make -C mfe-backend seed                      # empty DB only: demo users, remotes, nav, forms
 ```
@@ -48,10 +50,10 @@ Optional pin: `MFE_REF=v0.2.0 ./bootstrap.sh` (tag or sha). Default branch: `mai
 | `make ps` | Status of every compose project |
 | `make -C mfe-<repo> logs` | Follow one repo's logs |
 | `make -C mfe-<repo> up` | Rebuild and restart one app after a code change |
-| `make down` | Stop everything. Keeps the database volume and `mfe-net` |
+| `make down` | Stop everything. Keeps all data and `mfe-net` |
 | `make dev` | Postgres, Redis and the hybrid gateway only; you run the apps on the host |
 
-Backend code hot-reloads under `make up` (`src/` is bind-mounted). Frontends are production builds there: no HMR. For HMR and the hybrid rules, see the [local development guide](./mfe-gateway/docs/local-development-guide.md).
+Backend code hot-reloads under `make up` (`src/` is bind-mounted). Frontends are production builds there: no HMR. For HMR and the hybrid rules, see the [local development guide](./mfe-infra/docs/local-development-guide.md).
 
 If old `mfe-platform-*` containers still hold ports, `make up` stops and names a `make legacy-down` target that **does not exist** in this Makefile. Remove them by hand:
 
@@ -61,17 +63,18 @@ docker rm -f $(docker ps -aq --filter name=mfe-platform-)
 
 ## Optional pieces
 
-- **Assets.** Storage is whatever `ASSETS_S3_*` in `mfe-backend/.env` points to (MinIO or R2). Login and remotes work without it; only upload endpoints answer 503. Local MinIO is opt-in: set `MINIO_LICENSE` in `mfe-backend/.env`, then `make assets-local-up` (`:9000`, console `:9001`, bucket `mfe-assets`); stop with `make assets-local-down`.
+- **Assets.** Storage is whatever `ASSETS_S3_*` in `mfe-file/.env` points to (MinIO or R2). Login and remotes work without it; only upload endpoints answer 503. Local MinIO is opt-in: set `MINIO_LICENSE` in `mfe-infra/.env`, then `make assets-local-up` (`:9000`, console `:9001`, buckets `mfe-assets` and `mfe-private`); stop with `make assets-local-down`.
 - **Admin image previews** use build-time `VITE_ASSET_BASE_URL` from `mfe-remote-admin/.env.production`. One-off override: `VITE_ASSET_BASE_URL=http://localhost:9000/mfe-assets make -C mfe-remote-admin up`.
-- **Sign-in** is Keycloak, run by `mfe-gateway`; Kong verifies access tokens before they reach the backend. Admin console: `http://localhost:8180/auth/admin` (`admin` / `admin` locally). The secrets in `mfe-backend/.env` and `mfe-gateway/.env` must match; the dev defaults already do. See the [gateway README](./mfe-gateway/gateway/README.md).
-- **E2e** (mesh up and seeded): `make -C mfe-gateway e2e`.
-- **Public demo:** `make tunnel-up`. See the [Cloudflare Tunnel runbook](./mfe-gateway/docs/cloudflare-tunnel.md).
+- **Sign-in** is Keycloak, run by `mfe-infra`; Kong verifies access tokens before they reach the backend. Admin console: `http://localhost:8180/sso/admin` (`admin` / `admin` locally). The secrets in `mfe-backend/.env`, `mfe-file/.env` and `mfe-infra/.env` must match; the dev defaults already do, and `make up` stops when they differ. See the [gateway README](./mfe-infra/gateway/README.md).
+- **E2e** (mesh up and seeded): `make -C mfe-infra e2e`.
+- **Public demo:** `make tunnel-up`. See the [Cloudflare Tunnel runbook](./mfe-infra/docs/cloudflare-tunnel.md).
 
 ## Docs
 
 - Doc ownership index: [`docs/README.md`](./docs/README.md)
-- Local guide (after bootstrap): [`mfe-gateway/docs/local-development-guide.md`](./mfe-gateway/docs/local-development-guide.md)
+- Local guide (after bootstrap): [`mfe-infra/docs/local-development-guide.md`](./mfe-infra/docs/local-development-guide.md)
 - Backend: [`mfe-backend/README.md`](./mfe-backend/README.md)
+- Files: [`mfe-file/README.md`](./mfe-file/README.md)
 
 ## Network
 
