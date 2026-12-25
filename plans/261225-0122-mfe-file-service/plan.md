@@ -1,7 +1,7 @@
 ---
 title: Tách service file thành mfe-file
 description: Service NestJS riêng cho file, hai bucket, kiểm tra upload thật, chỉ chủ file lấy được file private.
-status: in-progress
+status: completed
 priority: P2
 branch: feat/mfe-file
 tags: [feature, backend, api, database, infra]
@@ -24,7 +24,7 @@ Spec: [brainstorm-261225-0113-mfe-file-service.md](../reports/brainstorm-261225-
 | 4 | [File private: quyền, luồng, job dọn](phase-04-private-files.md) | file | 3 | completed |
 | 5 | [Kong, Swagger, workspace](phase-05-gateway-and-workspace.md) | infra, workspace | 4 | completed |
 | 6 | [Chuyển dữ liệu và đổi route](phase-06-data-migration-and-cutover.md) | file, infra | 5 | completed |
-| 7 | [Dọn code và dữ liệu cũ](phase-07-remove-legacy.md) | backend, infra | 6, chủ repo xác nhận | code, bảng xong; chờ file mồ côi và khoá R2 |
+| 7 | [Dọn code và dữ liệu cũ](phase-07-remove-legacy.md) | backend, infra | 6, chủ repo xác nhận | completed |
 
 Phase 1 làm được ngay, không cần chờ hai plan phụ thuộc.
 
@@ -55,7 +55,7 @@ Phase 1 làm được ngay, không cần chờ hai plan phụ thuộc.
 ## Cần chủ repo
 
 - ~~Tạo repo GitHub `mfe-file`~~: xong 2026-12-25 (private, `main`), đã clone vào workspace.
-- Bucket R2 `mfe-private`: chủ repo đã tạo 2026-12-25. **CORS chưa có** (preflight 403 ngày 2026-12-25), nên upload file private từ trình duyệt lên R2 sẽ hỏng. Cần đặt CORS và xác nhận không gắn domain, tắt `r2.dev`. CORS (PUT, GET từ origin của app; header `Content-Type`, `Cache-Control`), quyền cho key trên cả hai bucket.
+- Bucket R2 `mfe-private`: chủ repo đã tạo 2026-12-25. CORS đã đặt trên cả hai bucket, upload từ trình duyệt lên R2 đạt (2026-12-25). Cần xác nhận không gắn domain, tắt `r2.dev`. CORS (PUT, GET từ origin của app; header `Content-Type`, `Cache-Control`), quyền cho key trên cả hai bucket.
 - Cho biết môi trường nào ngoài local đang có dữ liệu file.
 
 ## Kế tiếp
